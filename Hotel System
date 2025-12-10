@@ -1,0 +1,1914 @@
+from tkinter import *
+from tkinter.ttk import Button
+from tkinter import ttk
+import tkinter as tk
+import tkinter.messagebox
+from tkinter import messagebox
+import pandas as pd
+import csv
+from functools import partial
+import arrow
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg)
+import random,os,tempfile
+from PIL import Image, ImageTk
+from tkcalendar import DateEntry
+from  datetime import date
+import datetime
+
+root = Tk()
+root.geometry("500x250+500+100")
+root.title('7414 Hotel System')
+root.iconbitmap('hotel.ico')
+label = Label(master=root, text = 'Welcome!\nto 7414 Hotel',font=('Arial',30),bg='pink', relief = 'ridge')
+label.pack(side=TOP,fill='x')  
+def checkIN():
+    def back():
+        checkRe.destroy()
+        
+    def YesRe():
+        checkRe.destroy()
+        
+        def fileIC():
+            def ResBack():
+                windowres.destroy()
+            ic = entryIC.get().replace('-','')
+            if ic == '':
+                messagebox.showerror('Reservation Error','Please enter an IC')
+            else:
+                with open ('current_guest.csv', 'r') as f:
+                    read = list(csv.DictReader(f))
+                    listofres = [item for item in read if item['IC'] == ic]
+                    if len(listofres) == 0:
+                        messagebox.showerror('Reservation Error','No room is reserved under this IC')
+                    elif len(listofres) != 0:
+                        checkIC.destroy()
+                        name = listofres[0]['Name']
+                        cn = listofres[0]['ContactNum']
+                        email = listofres[0]['Email']
+                        nation = listofres[0]['Nation']
+                        
+                        windowres = Tk()
+                        windowres.iconbitmap('hotel.ico')
+                        label = Label(windowres, text = '7414 Hotel\nReservation',font=('Arial',30),bg='pink', relief = 'ridge')
+                        label.pack(fill='x')
+        
+                        receipt = Label(windowres, text = f'Name\t\t: {name}\nIC\t\t: {ic}\nContect Number\t: {cn}\nEmail\t\t: {email}\nNationality\t: {nation}\n', 
+                                        bg = 'white', font=('Arial',12), anchor = 'w', justify="left")
+                        receipt.pack(fill='x')
+        
+                        tree=ttk.Treeview(windowres, column=("c1", "c2","c3","c4"), show='headings', height=len(listofres)+1)
+            
+                        tree.column("# 1", anchor=CENTER)
+                        tree.heading("# 1", text="Room Number")
+                        tree.column("# 2", anchor=CENTER)
+                        tree.heading("# 2", text="Check In Date")
+                        tree.column("# 3", anchor=CENTER)
+                        tree.heading("# 3", text="Check Out Date")
+                        tree.column("# 4", anchor=CENTER)
+                        tree.heading("# 4", text="Number of Days")
+        
+                        for n in range (0,len(listofres)):
+                            tree.insert('', 'end',text=n,values=(listofres[n]['R_No'], listofres[n]['CI_date'], listofres[n]['CO_date'], listofres[n]['No_Day']))
+                            n=+1
+                        tree.pack()
+                        
+                        backtext = tk.Button(windowres, text = '<Main Menu', pady = 5, width=30, command = ResBack)
+                        backtext.pack()
+
+        checkIC = Toplevel()
+        checkIC.iconbitmap('hotel.ico')
+        checkIC.geometry("500x200+500+100")
+        checkIC.maxsize(500,200)
+        checkIC.minsize(500,200)
+        
+        labela = Label(checkIC, text = 'Reservation',font=('Arial',30),bg='pink', relief = 'ridge',padx=145)
+        labela.grid(row=0, columnspan=2)
+        
+        labelIC = Label(checkIC, text = 'IC',pady=50)
+        entryIC = Entry(checkIC, width=67)
+        iccheck = tk.Button(checkIC, text = 'Enter', width=10,command=fileIC)
+        
+        labelIC.grid(row=1,column=0)
+        entryIC.grid(row=1,column=1)
+        iccheck.grid(row=2,columnspan=2)
+        
+    def NoRe():
+        def Booking():
+            name = entryName.get()
+            ic = entryIC.get().replace('-','')
+            cn = entryCN.get().replace('-','')
+            email = entryEmail.get()
+            nation = entryNation.get()
+        
+            booking = True
+            if name == '':
+                messagebox.showerror('Details Error','Please insert a name')
+                booking = False
+            if ic == '':
+                messagebox.showerror('Details Error','Please insert an IC number')
+                booking = False
+            if (email == '' or email == '-' )== False:
+                if '@' not in email:
+                    messagebox.showerror('Details Error','Please insert a valid email')
+                    booking = False
+            if cn == '':
+                messagebox.showerror('Details Error','Please insert a contact number')
+                booking = False
+            elif cn.isdigit() == False:
+                messagebox.showerror('Details Error','Please insert a valid contact number')
+                booking = False
+            if nation == '':
+                messagebox.showerror('Details Error','Please insert a country')
+                booking = False
+            elif nation.isalpha() == False:
+                messagebox.showerror('Details Error','Please insert a real country')
+                booking = False
+            elif nation.isalpha() == True:
+                nation = entryNation.get().title()
+        
+            if booking == True:
+                details.destroy()
+                
+                roomnotypels = []
+       
+                selectroom = Toplevel()
+                selectroom.iconbitmap('hotel.ico')
+                selectroom.geometry("900x520+300+100")
+                selectroom.maxsize(900,520)
+                selectroom.minsize(900,520) 
+                
+                def MainMenu():
+                    selectroom.destroy()
+                
+                def PayDep():
+                    selectroom.destroy()
+                    
+                    def Receipt():
+                        with open('current_guest.csv', 'a', newline = '') as f_object:
+                            field_names = ['Name', 'IC', 'ContectNum','Email','R_No','Type','No_Day','CI_date','CO_date','Nation','Addition','R_bill','Deposit']
+                            writer = csv.DictWriter(f_object, fieldnames=field_names)
+                            n = 0
+                            while n in range(0,len(roomnotypels)):
+                                roomnotypels[n]['Addition']=0
+                                roomnotypels[n]['R_bill']=roomnotypels[n]['Deposit']*2
+                                writer.writerow(roomnotypels[n])
+                                n+=1
+                                
+                        with open('check_out_guest.csv', 'a', newline = '') as f_object:
+                            field_names = ['Name', 'IC', 'ContectNum','Email','R_No','Type','No_Day','CI_date','CO_date','Nation','Addition','R_bill','Deposit']
+                            writer = csv.DictWriter(f_object, fieldnames=field_names)
+                            n = 0
+                            while n in range(0,len(roomnotypels)):
+                                roomnotypels[n]['Addition']=0
+                                roomnotypels[n]['R_bill']=roomnotypels[n]['Deposit']*2
+                                writer.writerow(roomnotypels[n])
+                                n+=1
+                                
+                        with open('Receipt.txt','a') as file:
+                            file.write('-------------------Receipt-------------------\n\n  Room No   CI Date    CO Date  Deposit(RM)\n---------------------------------------------\n')
+                            n = 0
+                            while n in range(0,len(roomnotypels)):
+                                file.write(f"{roomnotypels[n]['R_No']:^10}{roomnotypels[n]['CI_date']:^11}{roomnotypels[n]['CO_date']:^11}{roomnotypels[n]['Deposit']:^14}\n")
+                                n+=1
+                            file.write("---------------------------------------------\n                  Total Deposit")
+                            file.write(f'{totaldeposit:^14}\n')
+                            
+                        windowreceipt.destroy()
+                        messagebox.showinfo("show info", "Your Booking is confirm")
+        
+                    windowreceipt = Toplevel()
+                    windowreceipt.iconbitmap('hotel.ico')
+                    totaldeposit = 0
+                    label = Label(windowreceipt, text = '7414 Hotel\nReceipt',font=('Arial',30),bg='pink', relief = 'ridge')
+                    label.pack(fill='x')
+        
+                    receipt = Label(windowreceipt, text = f'Name\t\t: {name}\nIC\t\t: {ic}\nContect Number\t: {cn}\nEmail\t\t: {email}\nNationality\t: {nation}\n', 
+                                    bg = 'white', font=('Arial',12), anchor = 'w', justify="left")
+                    receipt.pack(fill='x')
+        
+                    tree=ttk.Treeview(windowreceipt, column=("c1", "c2","c3","c4","c5","c6"), show='headings', height=len(roomnotypels)+1)
+            
+                    tree.column("# 1", anchor=CENTER)
+                    tree.heading("# 1", text="Room Number")
+                    tree.column("# 2", anchor=CENTER)
+                    tree.heading("# 2", text="Type Of Room")
+                    tree.column("# 3", anchor=CENTER)
+                    tree.heading("# 3", text="Check In Date")
+                    tree.column("# 4", anchor=CENTER)
+                    tree.heading("# 4", text="Check Out Date")
+                    tree.column("# 5", anchor=CENTER)
+                    tree.heading("# 5", text="Number of Days")
+                    tree.column("# 6", anchor=CENTER)
+                    tree.heading("# 6", text="Deposit (RM)")
+                    
+                    n=0
+        
+                    for n in range(0,len(roomnotypels)):
+                        roomnotypels[n]['Name'] = name
+                        roomnotypels[n]['IC'] = ic
+                        roomnotypels[n]['ContectNum'] = cn
+                        roomnotypels[n]['Email'] = email
+                        roomnotypels[n]['Nation'] = nation
+                        roomnotypels[n]['No_Day'] = (datetime.datetime.strptime(roomnotypels[n]['CO_date'],'%Y-%m-%d')-datetime.datetime.strptime(roomnotypels[n]['CI_date'],'%Y-%m-%d')).days
+                        if roomnotypels[n]['Type'] == 'SD':
+                            roomnotypels[n]['Deposit'] = 90*roomnotypels[n]['No_Day']
+                        elif roomnotypels[n]['Type'] == 'DD':
+                            roomnotypels[n]['Deposit'] = 140*roomnotypels[n]['No_Day']
+                        elif roomnotypels[n]['Type'] == 'SSD':
+                            roomnotypels[n]['Deposit'] = 225*roomnotypels[n]['No_Day']
+                        elif roomnotypels[n]['Type'] == 'FS':
+                            roomnotypels[n]['Deposit'] = 360*roomnotypels[n]['No_Day']
+                        tree.insert('', 'end',text=n,values=(roomnotypels[n]['R_No'], roomnotypels[n]['Type'], roomnotypels[n]['CI_date'], roomnotypels[n]['CO_date'], roomnotypels[n]['No_Day'], roomnotypels[n]['Deposit']))
+                        totaldeposit += roomnotypels[n]['Deposit']
+                        n=+1
+                    tree.insert('', 'end',text=len(roomnotypels)+1,values=('','','','','Total Deposit (RM)',totaldeposit))
+                    tree.pack()
+                    
+                    addtext = tk.Button(windowreceipt, text = 'Print Receipt', width=30, command = Receipt)
+                    addtext.pack()
+            
+                def ChoseDateSD(self):
+                    sdbook = Toplevel()
+                    sdbook.iconbitmap('hotel.ico')
+                    sdbook.geometry("900x520+300+100")
+                    sdbook.maxsize(900,520)
+                    sdbook.minsize(900,520)
+                    
+                    with open('Room Empty.csv')as sfile:
+                        read=list(csv.DictReader(sfile))
+                        SDlist=[room for room in read if room['Type']=='SD'and room['Empty']=='0']
+                        
+                    def AddToPay():
+                        ci = calin.get_date()
+                        co = calout.get_date()
+                        n=0
+                        
+                        if ci>=co:
+                            messagebox.showerror('Date Error','Please make sure check in date\nis before check out date.')
+                        elif co>ci:
+                            messagebox.showinfo("Information", "Successfully added.")
+                            while n in range(0,int(lbl_value["text"])):
+                                roomf=pd.read_csv('Room Empty.csv')
+                                row=roomf[roomf['R_No']==int(SDlist[n]['R_No'])].index[0]
+                                roomf.loc[row,'Empty']=1
+                                roomf.to_csv('Room Empty.csv', index=False) 
+                                SDlist[n]['CI_date']=str(ci)
+                                SDlist[n]['CO_date']=str(co)
+                                SDlist[n].pop('Empty')
+                                roomnotypels.append(SDlist[n])
+                                n+=1
+                            sdbook.destroy()
+                            
+                    def Backbook():
+                        sdbook.destroy()
+                    
+                    def increase():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value + 1}"
+                        if value == len(SDlist)-1:
+                            btn_increase['state']='disable'
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+                        elif -2<value<len(SDlist)-1:
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+    
+                    def decrease():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value - 1}"
+                        if value == 1:
+                            btn_decrease['state']='disable'
+                            btn_increase['state']='normal'
+                            butadd['state']='disable'
+                        elif 1<value<len(SDlist)+1:
+                            btn_increase['state']='normal'
+                            butadd['state']='normal'
+
+                    label3 = Label(sdbook, text = 'Single Deluxe', font=('Arial',30), bg='pink', relief = 'ridge', pady=10, padx=330)
+                    label3.grid(row=0, columnspan=7)
+                    
+                    SDl1 = Label(sdbook, image = SDpng)
+                    SDl1.grid(row=1, rowspan=3)
+                    
+                    label4 = Label(sdbook, text = 'Check In Date:')
+                    label5 = Label(sdbook, text = 'Check Out Date:')
+                    label6 = Label(sdbook, text = 'Number of room:')
+                    label7 = Label(sdbook, text = f'Type of Room\t: Single Deluxe\nDescription\t: 1 Single Bed\nPrice per Night\t: RM180\nFeatures\t\t: Daily Breakfast (1 person)\nEmpty Rooms\t: {len(SDlist)} rooms',
+                                   anchor = 'w', justify="left", font=('Arial',15), width=70,pady=20)
+                    
+                    label4.grid(row=1,column=1)
+                    label5.grid(row=1,column=5)
+                    label6.grid(row=2,column=1)
+                    label7.grid(row=4,columnspan=7)
+                    
+                    calin=DateEntry(sdbook,selectmode='day',mindate=date.today())
+                    calin.grid(row=1,column=2,columnspan=3,padx=15)
+
+                    calout=DateEntry(sdbook,selectmode='day',mindate=date.today())
+                    calout.grid(row=1,column=6,padx=15)
+    
+                    btn_decrease = tk.Button(sdbook, text="-", command=decrease, state = 'disable')
+                    btn_decrease.grid(row=2, column=2, sticky='e')
+
+                    lbl_value = Label(sdbook, text="0")
+                    lbl_value.grid(row=2, column=3, sticky='ew')
+
+                    btn_increase = tk.Button(sdbook, text="+", command=increase)
+                    btn_increase.grid(row=2, column=4, sticky='w')
+                    
+                    if len(SDlist) == 0:
+                        btn_increase['state']='disable'
+
+                    butadd=tk.Button(sdbook, text='Add',state='disable',width=20, command = AddToPay)
+                    butadd.grid(row=3, column=1, columnspan=6)
+                    
+                    backbutton = tk.Button(sdbook, text = '<Back',width=20, command = Backbook)
+                    backbutton.grid(row=5, column=0)
+
+            
+                def ChoseDateDD(self):
+                    ddbook = Toplevel()
+                    ddbook.iconbitmap('hotel.ico')
+                    ddbook.geometry("900x520+300+100")
+                    ddbook.maxsize(900,520)
+                    ddbook.minsize(900,520)
+                    
+                    with open('Room Empty.csv')as sfile:
+                        read=list(csv.DictReader(sfile))
+                        DDlist=[room for room in read if room['Type']=='DD'and room['Empty']=='0']
+                        
+                    def AddToPay():
+                        ci = calin.get_date()
+                        co = calout.get_date()
+                        n=0
+                        
+                        if ci>=co:
+                            messagebox.showerror('Date Error','Please make sure check in date\nis before check out date.')
+                        elif co>ci:
+                            messagebox.showinfo("Information", "Successfully added.")
+                            while n in range(0,int(lbl_value["text"])):
+                                roomf=pd.read_csv('Room Empty.csv')
+                                row=roomf[roomf['R_No']==int(DDlist[n]['R_No'])].index[0]
+                                roomf.loc[row,'Empty']=1
+                                roomf.to_csv('Room Empty.csv', index=False)
+                                DDlist[n]['CI_date']=str(ci)
+                                DDlist[n]['CO_date']=str(co)
+                                DDlist[n].pop('Empty')
+                                roomnotypels.append(DDlist[n])
+                                n+=1
+                            ddbook.destroy()
+                            
+                    def Backbook():
+                        ddbook.destroy()
+                    
+                    def increase():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value + 1}"
+                        if value == len(DDlist)-1:
+                            btn_increase['state']='disable'
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+                        elif -2<value<len(DDlist)-1:
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+    
+                    def decrease():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value - 1}"
+                        if value == 1:
+                            btn_decrease['state']='disable'
+                            btn_increase['state']='normal'
+                            butadd['state']='disable'
+                        elif 1<value<len(DDlist)+1:
+                            btn_increase['state']='normal'
+                            butadd['state']='normal'
+                
+                    label3 = Label(ddbook, text = 'Double Deluxe', font=('Arial',30), bg='pink', relief = 'ridge', pady=10, padx=320)
+                    label3.grid(row=0, columnspan=7)
+                    
+                    DDl1 = Label(ddbook, image = DDpng)
+                    DDl1.grid(row=1, rowspan=3)
+                    
+                    label4 = Label(ddbook, text = 'Check In Date:')
+                    label5 = Label(ddbook, text = 'Check Out Date:')
+                    label6 = Label(ddbook, text = 'Number of room:')
+                    label7 = Label(ddbook, text = f'Type of Room\t: Double Deluxe\nDescription\t: 1 Double Bed\nPrice per Night\t: RM280\nFeatures\t\t: Daily Breakfast (2 person), 1 Lunch/Dinner\nEmpty Rooms\t: {len(DDlist)} rooms',
+                                   anchor = 'w', justify="left", font=('Arial',15), width=70,pady=20)
+                    
+                    label4.grid(row=1,column=1)
+                    label5.grid(row=1,column=5)
+                    label6.grid(row=2,column=1)
+                    label7.grid(row=4,columnspan=7)
+                    
+                    calin=DateEntry(ddbook,selectmode='day',mindate=date.today())
+                    calin.grid(row=1,column=2,columnspan=3,padx=15)
+
+                    calout=DateEntry(ddbook,selectmode='day',mindate=date.today())
+                    calout.grid(row=1,column=6,padx=15)
+    
+                    btn_decrease = tk.Button(ddbook, text="-", command=decrease, state = 'disable')
+                    btn_decrease.grid(row=2, column=2, sticky='e')
+
+                    lbl_value = Label(ddbook, text="0")
+                    lbl_value.grid(row=2, column=3, sticky='ew')
+
+                    btn_increase = tk.Button(ddbook, text="+", command=increase)
+                    btn_increase.grid(row=2, column=4, sticky='w')
+                    
+                    if len(DDlist) == 0:
+                        btn_increase['state']='disable'
+
+                    butadd=tk.Button(ddbook, text='Add',state='disable',width=20, command = AddToPay)
+                    butadd.grid(row=3, column=1, columnspan=6)
+                    
+                    backbutton = tk.Button(ddbook, text = '<Back',width=20, command = Backbook)
+                    backbutton.grid(row=5, column=0)
+            
+                def ChoseDateSS(self):
+                    ssbook = Toplevel()
+                    ssbook.iconbitmap('hotel.ico')
+                    ssbook.geometry("900x520+300+100")
+                    ssbook.maxsize(900,520)
+                    ssbook.minsize(900,520)
+                    
+                    with open('Room Empty.csv')as sfile:
+                        read=list(csv.DictReader(sfile))
+                        SSDlist=[room for room in read if room['Type']=='SSD'and room['Empty']=='0']
+                        
+                    def AddToPay():
+                        ci = calin.get_date()
+                        co = calout.get_date()
+                        n=0
+                        
+                        if ci>=co:
+                            messagebox.showerror('Date Error','Please make sure check in date\nis before check out date.')
+                        elif co>ci:
+                            messagebox.showinfo("Information", "Successfully added.")
+                            while n in range(0,int(lbl_value["text"])):
+                                roomf=pd.read_csv('Room Empty.csv')
+                                row=roomf[roomf['R_No']==int(SSDlist[n]['R_No'])].index[0]
+                                roomf.loc[row,'Empty']=1
+                                roomf.to_csv('Room Empty.csv', index=False)
+                                SSDlist[n]['CI_date']=str(ci)
+                                SSDlist[n]['CO_date']=str(co)
+                                SSDlist[n].pop('Empty')
+                                roomnotypels.append(SSDlist[n])
+                                n+=1
+                            ssbook.destroy()
+                            
+                    def Backbook():
+                        ssbook.destroy()
+                    
+                    def increase():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value + 1}"
+                        if value == len(SSDlist)-1:
+                            btn_increase['state']='disable'
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+                        elif -2<value<len(SSDlist)-1:
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+    
+                    def decrease():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value - 1}"
+                        if value == 1:
+                            btn_decrease['state']='disable'
+                            btn_increase['state']='normal'
+                            butadd['state']='disable'
+                        elif 1<value<len(SSDlist)+1:
+                            btn_increase['state']='normal'
+                            butadd['state']='normal'
+                    
+                    label3 = Label(ssbook, text = 'Super Single Deluxe', font=('Arial',30), bg='pink', relief = 'ridge', pady=10, padx=280)
+                    label3.grid(row=0, columnspan=7)
+                    
+                    SSl1 = Label(ssbook, image = SSpng)
+                    SSl1.grid(row=1, rowspan=3)
+                    
+                    label4 = Label(ssbook, text = 'Check In Date:')
+                    label5 = Label(ssbook, text = 'Check Out Date:')
+                    label6 = Label(ssbook, text = 'Number of room:')
+                    label7 = Label(ssbook, text = f'Type of Room\t: Super Single Deluxe\nDescription\t: 1 Single Bed and 1 Double Bed\nPrice per Night\t: RM450\nFeatures\t\t: Daily Breakfast (3 person), 2 Lunch/Dinner, 1 Mattress, 2 Pillows\nEmpty Rooms\t: {len(SSDlist)} rooms',
+                                   anchor = 'w', justify="left", font=('Arial',15), width=70,pady=20)
+                    
+                    label4.grid(row=1,column=1)
+                    label5.grid(row=1,column=5)
+                    label6.grid(row=2,column=1)
+                    label7.grid(row=4,columnspan=7)
+                    
+                    calin=DateEntry(ssbook,selectmode='day',mindate=date.today())
+                    calin.grid(row=1,column=2,columnspan=3,padx=15)
+
+                    calout=DateEntry(ssbook,selectmode='day',mindate=date.today())
+                    calout.grid(row=1,column=6,padx=15)
+    
+                    btn_decrease = tk.Button(ssbook, text="-", command=decrease, state = 'disable')
+                    btn_decrease.grid(row=2, column=2, sticky='e')
+
+                    lbl_value = Label(ssbook, text="0")
+                    lbl_value.grid(row=2, column=3, sticky='ew')
+
+                    btn_increase = tk.Button(ssbook, text="+", command=increase)
+                    btn_increase.grid(row=2, column=4, sticky='w')
+                    
+                    if len(SSDlist) == 0:
+                        btn_increase['state']='disable'
+
+                    butadd=Button(ssbook, text='Add',state='disable',width=20, command = AddToPay)
+                    butadd.grid(row=3, column=1, columnspan=6)
+                    
+                    backbutton = tk.Button(ssbook, text = '<Back',width=20, command = Backbook)
+                    backbutton.grid(row=5, column=0)
+            
+                def ChoseDateFS(self):
+                    fsbook = Toplevel()
+                    fsbook.iconbitmap('hotel.ico')
+                    fsbook.geometry("900x520+300+100")
+                    fsbook.maxsize(900,520)
+                    fsbook.minsize(900,520)
+                    
+                    with open('Room Empty.csv')as sfile:
+                        read=list(csv.DictReader(sfile))
+                        FSlist=[room for room in read if room['Type']=='FS'and room['Empty']=='0']
+                        
+                    def AddToPay():
+                        ci = calin.get_date()
+                        co = calout.get_date()
+                        n=0
+                        
+                        if ci>=co:
+                            messagebox.showerror('Date Error','Please make sure check in date\nis before check out date.')
+                        elif co>ci:
+                            messagebox.showinfo("Information", "Successfully added.")
+                            while n in range(0,int(lbl_value["text"])):
+                                roomf=pd.read_csv('Room Empty.csv')
+                                row=roomf[roomf['R_No']==int(FSlist[n]['R_No'])].index[0]
+                                roomf.loc[row,'Empty']=1
+                                roomf.to_csv('Room Empty.csv', index=False)
+                                FSlist[n]['CI_date']=str(ci)
+                                FSlist[n]['CO_date']=str(co)
+                                FSlist[n].pop('Empty')
+                                roomnotypels.append(FSlist[n])
+                                n+=1
+                            fsbook.destroy()
+                            
+                    def Backbook():
+                        fsbook.destroy()
+                    
+                    def increase():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value + 1}"
+                        if value == len(FSlist)-1:
+                            btn_increase['state']='disable'
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+                        elif -2<value<len(FSlist)-1:
+                            btn_decrease['state']='normal'
+                            butadd['state']='normal'
+    
+                    def decrease():
+                        value = int(lbl_value["text"])
+                        lbl_value["text"] = f"{value - 1}"
+                        if value == 1:
+                            btn_decrease['state']='disable'
+                            btn_increase['state']='normal'
+                            butadd['state']='disable'
+                        elif 1<value<len(FSlist)+1:
+                            btn_increase['state']='normal'
+                            butadd['state']='normal'
+                
+                    label3 = Label(fsbook, text = 'Family Suite', font=('Arial',30), bg='pink', relief = 'ridge', pady=10, padx=340)
+                    label3.grid(row=0, columnspan=7)
+                    
+                    FSl1 = Label(fsbook, image = FSpng1)
+                    FSl1.grid(row=1, rowspan=3)
+                    
+                    label4 = Label(fsbook, text = 'Check In Date:')
+                    label5 = Label(fsbook, text = 'Check Out Date:')
+                    label6 = Label(fsbook, text = 'Number of room:')
+                    label7 = Label(fsbook, text = f'Type of Room\t: Family Suite\nDescription\t: 2 Bedrooms, 1 Double Bed(each bedroom)\nPrice per Night\t: RM720\nFeatures\t\t: Daily Breakfast (4 person), 4 Lunch/Dinner, 2 Mattress, 4 Pillows\nEmpty Rooms\t: {len(FSlist)} rooms',
+                                   anchor = 'w', justify="left", font=('Arial',15), width=70,pady=20)
+                    
+                    label4.grid(row=1,column=1)
+                    label5.grid(row=1,column=5)
+                    label6.grid(row=2,column=1)
+                    label7.grid(row=4,columnspan=7)
+                    
+                    calin=DateEntry(fsbook,selectmode='day',mindate=date.today())
+                    calin.grid(row=1,column=2,columnspan=3,padx=15)
+
+                    calout=DateEntry(fsbook,selectmode='day',mindate=date.today())
+                    calout.grid(row=1,column=6,padx=15)
+    
+                    btn_decrease = tk.Button(fsbook, text="-", command=decrease, state = 'disable')
+                    btn_decrease.grid(row=2, column=2, sticky='e')
+
+                    lbl_value = Label(fsbook, text="0")
+                    lbl_value.grid(row=2, column=3, sticky='ew')
+
+                    btn_increase = tk.Button(fsbook, text="+", command=increase)
+                    btn_increase.grid(row=2, column=4, sticky='w')
+                    
+                    if len(FSlist) == 0:
+                        btn_increase['state']='disable'
+
+                    butadd=tk.Button(fsbook, text='Add',state='disable',width=20, command = AddToPay)
+                    butadd.grid(row=3, column=1, columnspan=6)
+                    
+                    backbutton = tk.Button(fsbook, text = '<Back',width=20, command = Backbook)
+                    backbutton.grid(row=5, column=0)
+            
+                label2 = Label(selectroom, text = 'Types of Room', font=('Arial',30), bg='pink', relief = 'ridge',pady=10,padx=315)
+                label2.grid(row=0, column=0, columnspan=4)
+            
+                text1 = Label(selectroom, text = 'Single Deluxe', font=('Arial',15))
+                text1.grid(row=1, column=1)
+            
+                text2 = Label(selectroom, text = 'Double Deluxe', font=('Arial',15))
+                text2.grid(row=1, column=3)
+            
+                text3 = Label(selectroom, text = 'Super Single Deluxe', font=('Arial',15))
+                text3.grid(row=2, column=1)
+            
+                text4 = Label(selectroom, text = 'Family Suite', font=('Arial',15))
+                text4.grid(row=2, column=3)
+            
+                SDl = Label(selectroom, image = SDpng)
+                SDl.grid(row = 1, column = 0)
+                SDl.bind('<Button-1>', ChoseDateSD )
+            
+                DDl = Label(selectroom, image = DDpng)
+                DDl.grid(row = 1, column = 2)
+                DDl.bind('<Button-1>', ChoseDateDD)
+            
+                SSl = Label(selectroom, image = SSpng)
+                SSl.grid(row = 2, column = 0)
+                SSl.bind('<Button-1>', ChoseDateSS)
+        
+                FSl = Label(selectroom, image = FSpng1)
+                FSl.grid(row = 2, column = 2)
+                FSl.bind('<Button-1>', ChoseDateFS)
+            
+                previousbutton = tk.Button(selectroom, text = '<Main Menu', command = MainMenu)
+                previousbutton.grid(row=3, column=0)
+            
+                paybutton = tk.Button(selectroom, text = 'Pay', command = PayDep, width=30)
+                paybutton.grid (row=3,column=1, columnspan=3)
+    
+    
+        def Previos():
+            details.destroy()
+        
+        checkRe.destroy()
+        details = Toplevel()
+        details.iconbitmap('hotel.ico')
+        details.geometry("500x200+500+100")
+        details.maxsize(500,200)
+        details.minsize(500,200)
+    
+        label1 = Label(details, text = 'Customer Details', font=('Arial',30), bg='pink', relief = 'ridge',pady=10,padx=100)
+        label1.grid(row=0, column=0, columnspan=2)
+
+        labelName = Label(details, text = 'Name')
+        entryName = Entry(details, width=67)
+    
+        labelIC = Label(details, text = 'IC')
+        entryIC = Entry(details, width=67)
+    
+        labelCN = Label(details, text = 'ContectNumber')
+        entryCN = Entry(details, width=67)
+    
+        labelEmail = Label(details, text = 'Email (Optional)')
+        entryEmail = Entry(details, width=67)
+    
+        labelNation = Label(details, text = 'Nationality')
+        entryNation = Entry(details, width=67)
+    
+        bookbutton = tk.Button(details, text = 'Start Booking', command = Booking)
+        previousbutton = tk.Button(details, text = '<Main Menu', command = Previos)
+
+        labelName.grid(row=1, column=0, sticky='W')
+        entryName.grid(row=1, column=1)
+    
+        labelIC.grid(row=2, column=0, sticky='W')
+        entryIC.grid(row=2, column=1)
+    
+        labelCN.grid(row=3, column=0, sticky='W')
+        entryCN.grid(row=3, column=1)
+    
+        labelEmail.grid(row=4, column=0, sticky='W')
+        entryEmail.grid(row=4, column=1)
+    
+        labelNation.grid(row=5, column=0, sticky='W')
+        entryNation.grid(row=5, column=1)
+    
+        bookbutton.grid(row=6, columnspan=2)
+        previousbutton.grid(row=6, column=0)
+    
+    checkRe = Toplevel()
+    checkRe.iconbitmap('hotel.ico')
+    checkRe.geometry("500x200+500+100")
+    checkRe.maxsize(500,200)
+    checkRe.minsize(500,200)
+    
+    labela = Label(checkRe, text = 'Reservation',font=('Arial',30),bg='pink', relief = 'ridge')
+    labela.pack(side=TOP,fill='x')
+    
+    labelb = Label(checkRe, text = 'Do Customer Have Reservation?', font=('Arial',15))
+    labelb.pack(side=TOP, pady = 10)
+    
+    buttonReYes = tk.Button(checkRe, text = 'Yes', command = YesRe, width = 20)
+    buttonReNo = tk.Button(checkRe, text = 'No', command = NoRe, width = 20)
+    buttonBack = tk.Button(checkRe, text = '<Main Menu', command = back, width = 20)
+    
+    buttonReYes.pack(side=TOP,ipadx=10)
+    buttonReNo.pack(side=TOP,ipadx=10)
+    buttonBack.pack(side=TOP,ipadx=10)
+    
+image1 = Image.open('Single Deluxe.jpg').resize((275,200))
+image2 = Image.open('Double Deluxe.jpg').resize((275,200))
+image3 = Image.open('Super Single Deluxe.jpg').resize((275,200))
+image4 = Image.open('Family Suite 1.jpg').resize((275,200))
+            
+SDpng = ImageTk.PhotoImage(image1)
+DDpng = ImageTk.PhotoImage(image2)
+SSpng = ImageTk.PhotoImage(image3)
+FSpng1 = ImageTk.PhotoImage(image4)
+
+
+def aDD():
+    root =Tk()
+    root.iconbitmap('hotel.ico')
+    root.geometry("500x250+250+250")
+    root.title('Check Room Number')
+    R_lbl = tk.Label(root,text='Please Key in The Room Number',width=67)
+    R_entry = tk.Entry(root,width=10)
+    R_lbl.grid(row=0,column=0,padx=2,pady=2)
+    R_entry.grid(row=1,column=0,padx=2,pady=2)
+    R_Num = R_entry.get()
+
+    def SearchRoom():
+        R_Num = R_entry.get()
+        try:
+            open('current_guest.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            with open('current_guest.csv','r') as file:
+                guestlist = list(csv.DictReader(file))
+                Roomlist = [i['R_No'] for i in guestlist]
+                if R_Num in Roomlist:
+                    x = True
+                else:
+                    x = False
+
+        if x== True:
+            root.destroy()
+            #main window
+            window = Tk()
+            window.iconbitmap('hotel.ico')
+            window.geometry("995x410+250+100")
+            window.title("Additional")
+            window.resizable(0,0)
+
+            #Top Label
+            Add_lbl = Label(master = window, text = 'Additional', font = ('Arial',30),bg='pink', relief = 'ridge',width=43)
+            Add_lbl.grid(row=0, column=0, columnspan=4,sticky ='W')
+            
+            def additem():
+                itemS = ItemS.get()
+                quantity=Q_entry.get()
+                if Q_entry.get().isdigit():
+                    try:
+                        open('Additional Inventory.csv','r')
+                    except FileNotFoundError:
+                        tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+                    else:
+                        with open('Additional Inventory.csv','r') as file:
+                            Itemlist= list(csv.DictReader(file))
+                            for i in Itemlist:
+                                if i['Item'] == itemS:
+                                    price = float(i['Price'])
+                                else:
+                                        pass
+                        quantity = int(quantity)   
+                        total = quantity*price
+                        C_ADD.insert('','end',values=(itemS,price,quantity,total))
+                        Addlist = []
+                        for child in C_ADD.get_children():
+                            Addlist.append(float(C_ADD.item(child)['values'][3]))
+                        CurrentAddbill = sum(Addlist)
+                        Total_Entry.delete(0,'end')
+                        Total_Entry.insert(0,f'RM {CurrentAddbill:.2f}')
+                else:
+                    tk.messagebox.showinfo(title='Quantity Error',message='Please key in the quantity in the form of integer.')
+                
+   
+            def delete():
+                try:
+                    selected_item = C_ADD.selection()[0]
+                    response=tk.messagebox.askyesno(title='Delete Item?',message='Yes/No')
+                    if response==True:
+                        C_ADD.delete(selected_item)
+                        print(selected_item)
+                        tk.messagebox.showinfo(title='Delete',message='Item has deleted successfully')
+                    else:
+                        pass
+                except IndexError:
+                    tk.messagebox.showinfo(title='Invalid',message='Please choose the item you want to delete.')
+                
+            def done():
+                response=tk.messagebox.askyesno(title='Done?',message='Yes/No')
+                if response==True:
+                    Addlist = []
+                    for child in C_ADD.get_children():
+                        Addlist.append(float(C_ADD.item(child)['values'][3]))
+                    CurrentAddbill = sum(Addlist)
+                    try:
+                        open('current_guest.csv')
+                        open('Additional Inventory.csv')
+                        open('Additional Record.csv')
+                    except FileNotFoundError:
+                        tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+                    else:
+                        df = pd.read_csv('current_guest.csv')
+                        try:
+                            row_num = df[df['R_No'] == float(R_Num)]
+                            df['Addition']= df['Addition'].astype(float)
+                            PastAddbill = df.loc[row_num.index.tolist()[0]]['Addition']
+                            TotalAddbill = float(CurrentAddbill) + float(PastAddbill)
+                            response = tk.messagebox.askokcancel(title='Receipt',message=f'Room Number: {R_Num}\nAdditional Fee: RM{TotalAddbill:.2f}')
+                            if response == True:
+                                df.loc[row_num.index.tolist(),'Addition'] = TotalAddbill
+                                df.to_csv('current_guest.csv',index = False)
+                                for child in C_ADD.get_children():
+                                    item = C_ADD.item(child)['values'][0]
+                                    quantity = C_ADD.item(child)['values'][2]
+                                    Add_df=pd.read_csv('Additional Inventory.csv')
+                                    row=Add_df[Add_df['Item']==item].index[0]
+                                    Add_df.loc[row,'Q']+= quantity
+                                    Add_df.to_csv('Additional Inventory.csv', index=False)
+                                    
+                                for child in C_ADD.get_children():
+                                    itemlist = []
+                                    quantitylist = []
+                                    itemlist.append(C_ADD.item(child)['values'][0])
+                                    quantitylist.append(C_ADD.item(child)['values'][2])
+                                    i=0
+                                    for item in itemlist:
+                                        Add_DF=pd.read_csv('Additional Record.csv')
+                                        A_Row = Add_DF[Add_DF['R_No']==float(R_Num)].index[0]
+                                        quantity = quantitylist[i]
+                                        Add_DF.loc[A_Row,itemlist[i]] += quantity
+                                        Add_DF.to_csv('Additional Record.csv', index=False)
+                                        i+=1
+                                window.destroy()
+                            else:
+                                pass
+                        except KeyError:
+                            tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+                        
+                else:
+                    pass
+                
+            #Left Frame
+            leftframe = LabelFrame(master = window, bd = 2, relief = 'ridge',text = 'Additional Option', padx = 2,font = ('times new roman',12,'bold'))
+            leftframe.grid(row=1,column=0,rowspan=2)
+
+            # Button Frame & Function Button
+            Btn_Frame = Frame(leftframe,bd=2,relief = RIDGE)
+            Btn_Frame.grid(row=1,column=0,rowspan=2,sticky='W')
+
+            #RadioButton for Item selection
+            choose=LabelFrame(leftframe,text = 'Item Selection',font=('Arial',10))
+            ItemS = StringVar(master=choose)
+            ItemS.set('Breakfast')
+            breakfast = Radiobutton(choose,text = 'Breakfast',variable = ItemS, value = 'Breakfast')
+            lunch = Radiobutton(choose,text = 'Lunch',variable = ItemS, value = 'Lunch')
+            dinner = Radiobutton(choose,text = 'Dinner',variable = ItemS, value = 'Dinner')
+            pillow = Radiobutton(choose,text = 'Pillow',variable = ItemS, value = 'Pillow')
+            mattressess = Radiobutton(choose,text = 'Mattressess',variable = ItemS, value = 'Mattressess')
+            tissue = Radiobutton(choose,text = 'Tissue',variable = ItemS, value = 'Tissue')
+            mineral_water = Radiobutton(choose,text = 'Mineral Water',variable = ItemS, value = 'Mineral Water')
+            soft_drink = Radiobutton(choose,text = 'Soft Drink',variable = ItemS, value = 'Soft Drink')
+            chocolate = Radiobutton(choose,text = 'Chocolate',variable = ItemS, value = 'Chocolate')
+            snack = Radiobutton(choose,text = 'Snack',variable = ItemS, value = 'Snack')
+            coffee = Radiobutton(choose,text = 'Coffee',variable = ItemS, value = 'Coffee')
+            
+            rbreakfast = tk.Label(choose,text = 'RM30.00')
+            rlunch = tk.Label(choose,text = 'RM30.00')
+            rdinner = tk.Label(choose,text = 'RM30.00')
+            rpillow = tk.Label(choose,text = 'RM10.00')
+            rmattressess = tk.Label(choose,text = 'RM20.00')
+            rtissue = tk.Label(choose,text = 'RM  3.00')
+            rmineral_water = tk.Label(choose,text = 'RM  3.50')
+            rsoft_drink = tk.Label(choose,text = 'RM  5.00')
+            rchocolate = tk.Label(choose,text = 'RM  7.50')
+            rsnack = tk.Label(choose,text = 'RM  7.50')
+            rcoffee = tk.Label(choose,text = 'RM10.00')
+            
+            rbreakfast.grid(row=0,column=1,sticky='W')
+            rlunch.grid(row=1,column=1,sticky='W')
+            rdinner.grid(row=2,column=1,sticky='W')
+            rpillow.grid(row=3,column=1,sticky='W')
+            rmattressess.grid(row=4,column=1,sticky='W')
+            rtissue.grid(row=5,column=1,sticky='W')
+            rmineral_water.grid(row=6,column=1,sticky='W')
+            rsoft_drink.grid(row=7,column=1,sticky='W')
+            rchocolate.grid(row=8,column=1,sticky='W')
+            rsnack.grid(row=9,column=1,sticky='W')
+            rcoffee.grid(row=10,column=1,sticky='W')
+            
+            breakfast.grid(row=0,sticky='W')
+            lunch.grid(row=1,sticky='W')
+            dinner.grid(row=2,sticky='W')
+            pillow.grid(row=3,sticky='W')
+            mattressess.grid(row=4,sticky='W')
+            tissue.grid(row=5,sticky='W')
+            mineral_water.grid(row=6,sticky='W')
+            soft_drink.grid(row=7,sticky='W')
+            chocolate.grid(row=8,sticky='W')
+            snack.grid(row=9,sticky='W')
+            coffee.grid(row=10,sticky='W')
+            choose.grid(row=0,column=0,sticky='W')
+
+            #Quantity Entry
+            Q_label = tk.Label(master= leftframe, text = 'Quantity',font = ('times new roman',12,'bold'))
+            Q_label.place(x=160,y=0)
+            Q_entry=tk.Entry(master=leftframe, width=30)
+            Q_entry.place(x=160,y=25)
+            
+            Add_button = tk.Button(Btn_Frame,text = 'Add',width=18,command = additem)
+            Add_button.grid(row=0,column=0,padx=1)
+
+            Dlt_button = tk.Button(Btn_Frame,text = 'Delete',width = 18,command=lambda:delete())
+            Dlt_button.grid(row=0,column=1,padx=1)
+
+            Done_button = tk.Button(Btn_Frame,text = 'Done',width = 17,command = done)
+            Done_button.grid(row=0,column=2,padx=1)
+            
+            #tree_frame
+            tree_frame = Frame(window)
+            tree_frame.grid(row = 1, column= 1, columnspan =2,sticky='E',padx=5,pady=5)
+
+            #right treeview
+            C_ADD = ttk.Treeview(master=tree_frame,columns = (1,2,3,4),show='headings',height=12)
+            C_ADD.column('1',width =140,anchor = 'se' )
+            C_ADD.column('2',width =140,anchor = 'se' )
+            C_ADD.column('3',width =140,anchor = 'se' )
+            C_ADD.column('4',width =130,anchor = 'se' )
+            C_ADD.heading('1',text = 'Item',)
+            C_ADD.heading('2',text = 'Price(RM)')
+            C_ADD.heading('3',text = 'Quantity')
+            C_ADD.heading('4',text = 'Total(RM)')
+            style = ttk.Style()
+            style.theme_use("default")
+            style.map('Treeview')
+
+            #scrollbar for right treeview
+            verscrlbar = ttk.Scrollbar(tree_frame,orient='vertical')
+            verscrlbar.config(command=C_ADD.yview)
+            verscrlbar.pack(side = RIGHT, fill =Y)
+            C_ADD.pack()
+            C_ADD.configure(yscrollcommand = verscrlbar.set)
+
+            #Total_Label
+            Total_Label = Label(window, text = 'Total(RM) :',width = 18, font = ('times new roman',12,'bold'))
+            Total_Label.grid(row=2,column=1,sticky='N')
+            
+            #Display Total
+            Total_Entry = Entry(window,width=38,font=('times new roman',12,'bold'))
+            Total_Entry.grid(row = 2,column=2,sticky='N')
+                
+            window.mainloop()
+        else:
+            tk.messagebox.showerror(title='Room not found', message=f'{R_Num} is not found')
+
+    EnterButton = tk.Button(root,text = 'Enter',command= SearchRoom)
+    EnterButton.grid(row=2,column=0,padx=2,pady=2)
+    EnterButton = tk.Button(root,text = 'Enter',command= SearchRoom)
+    EnterButton.grid(row=2,column=0,padx=2,pady=2)
+    root.mainloop() 
+    
+def checkout():
+    def search():
+        clear()
+        TotalRoomBill=0
+        TotalAddition=0
+        TotalDeposit=0
+        TotalPrice=0
+        RoomBill=0
+        Addition=0
+        Deposit=0
+        Total=0
+        if way_to_searchroom.get()=='IC/Passport':
+            ic=detailEntry.get()
+            try:
+                with open('current_guest.csv') as cfile:
+                    roomdict=list(csv.DictReader(cfile))
+                    notin=True
+                    if ic.isnumeric() is True:
+                        for room in roomdict:               
+                            if room['IC']==ic:
+                                notin=False
+                                break
+                            else:
+                                notin=True
+                                continue
+                    
+                        if notin is True :
+                            messagebox.showerror(title='Identity not found', message=f"Your identity is not found")
+                    
+                        elif notin is False:
+                            detailList=[d for d in roomdict if d['IC']==ic]
+                            for d in detailList:
+                                TotalRoomBill += float(d['R_bill'])
+                                TotalAddition += float(d['Addition'])
+                                TotalDeposit += float(d['Deposit'])
+                                TotalPrice = TotalRoomBill+TotalAddition
+                                tree.insert('','end',values=(d['Name'],d['IC'],d['ContactNum'],d['R_No'],d['CI_date'],d['CO_date']))                  
+                    else:
+                        messagebox.showinfo(title='Error',message='Please key in a correct ic/passport!')
+                    roombillEntry.insert(0,'RM '+str(f'{TotalRoomBill:.2f}'))
+                    AdditionEntry.insert(0,'RM '+str(f'{TotalAddition:.2f}'))
+                    depositEntry.insert(0,'RM '+str(f'{TotalDeposit:.2f}'))
+                    totalEntry.insert(0,'RM '+str(f'{TotalPrice:.2f}'))
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+                                                                   
+        elif way_to_searchroom.get()=='Room Number':
+            RoomNumber=detailEntry.get()
+            try:
+                with open('current_guest.csv') as cfile:
+                    roomdict=list(csv.DictReader(cfile))
+                    notin=True
+                    if RoomNumber.isnumeric() is True:
+                        for room in roomdict:
+                            if room['R_No']==RoomNumber:
+                                notin=False
+                                tree.insert('','end',values=(room['Name'],room['IC'],room['ContactNum'],room['R_No'],room['CI_date'],room['CO_date']))                        
+                                RoomBill=float(room['R_bill'])
+                                Addition=float(room['Addition'])
+                                Deposit=float(room['Deposit'])
+                                Total=RoomBill+Addition
+                                break
+                            else:
+                                notin=True
+                                continue
+                    
+                        if notin is True :
+                            messagebox.showerror(title='Room not found', message=f"{RoomNumber} is not found")
+                    else:
+                        messagebox.showinfo(title='Error',message='Please key in a correct room number!')
+                    
+                    roombillEntry.insert(0,'RM '+str(f'{RoomBill:.2f}'))
+                    AdditionEntry.insert(0,'RM '+str(f'{Addition:.2f}'))
+                    depositEntry.insert(0,'RM '+str(f'{Deposit:.2f}'))
+                    totalEntry.insert(0,'RM '+str(f'{Total:.2f}'))
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+                  
+                
+    def bill():
+        global billnumber
+        billnumber=random.randint(0,10000)
+        TotalPrice=0
+        receipttextarea.delete('1.0',END)
+        selected_items=tree.selection()
+        RN=[]
+        try:
+            with open('current_guest.csv') as cfile:
+                roomdict=list(csv.DictReader(cfile))
+            for item in selected_items:
+                current_item=tree.item(item)
+                current_values=current_item.get('values')
+                RN.append(str(current_values[3]))
+                notin=True
+                for room in roomdict:
+                    if room['R_No'] in RN:
+                        notin=False
+                        importantd=[]
+                        break
+                    else:
+                        notin=True
+                        continue
+                if notin is False:
+                    customerd=[d for d in roomdict if d['R_No'] in RN]
+                    importantd.append(customerd)
+                    for d in customerd:
+                        customername=d['Name']
+                        identity=d['IC']
+                        PhoneNumber=d['ContactNum']                        
+            receipttextarea.insert(END,'\t\t*Welcome to 7414 Hotel!*\n')
+            receipttextarea.insert(END,f'\nBill Number: {billnumber}')
+            receipttextarea.insert(END,f'\nName: {customername}')
+            receipttextarea.insert(END,f'\nIC/Passport: {identity}')
+            receipttextarea.insert(END,f'\nContact: {PhoneNumber}')
+            for i in importantd:
+                i=sorted(i,key=lambda p:p['R_No'])
+                for a in i:
+                    receipttextarea.insert(END,'\n=======================================================')
+                    receipttextarea.insert(END,f"\nRoom Number: {a['R_No']}")
+                    receipttextarea.insert(END,f"\nCheck In Date: {a['CI_date']}")
+                    receipttextarea.insert(END,f"\nCheck Out Date: {a['CO_date']}")
+                    with open ('Additional Record.csv') as sfile:
+                        additiondict=list(csv.DictReader(sfile))
+                    for r in additiondict:
+                        if r['R_No']==a['R_No']:
+                            receipttextarea.insert(END,'\n=======================================================')
+                            receipttextarea.insert(END,"\nQuantity of Additional")
+                            receipttextarea.insert(END,f"\nBreakfast: {r['Breakfast']}")
+                            receipttextarea.insert(END,f"\nLunch: {r['Lunch']}")
+                            receipttextarea.insert(END,f"\nDinner: {r['Dinner']}")
+                            receipttextarea.insert(END,f"\nPillow: {r['Pillow']}")
+                            receipttextarea.insert(END,f"\nMattressess: {r['Mattressess']}")
+                            receipttextarea.insert(END,f"\nTissue: {r['Tissue']}")
+                            receipttextarea.insert(END,f"\nMineral Water: {r['Mineral Water']}")
+                            receipttextarea.insert(END,f"\nSoft Drink: {r['Soft Drink']}")
+                            receipttextarea.insert(END,f"\nChocolate: {r['Chocolate']}")
+                            receipttextarea.insert(END,f"\nSnack: {r['Snack']}")
+                            receipttextarea.insert(END,f"\nCoffee: {r['Coffee']}")
+                            receipttextarea.insert(END,'\n=======================================================')
+                            
+                    receipttextarea.insert(END,f"\nAddition Price: RM {float(a['Addition']):.2f}")
+                    receipttextarea.insert(END,f"\nDeposit: RM {float(a['Deposit']):.2f}")
+                    receipttextarea.insert(END,f"\nRoom Bill: RM {float(a['R_bill']):.2f}")
+                    TotalPrice=float(a['Addition'])+float(a['R_bill'])+float(TotalPrice)
+                receipttextarea.insert(END,f"\nTotal Price: RM{TotalPrice:.2f}")
+                receipttextarea.insert(END,'\n\t\t*Thank you for coming!*')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        except KeyError:
+            tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+          
+
+    def pay():
+        selected_items=tree.selection()
+        RN=[]
+        response=messagebox.askyesno(title='Do you want to save the receipt?',message='Yes/No')
+        try:
+            if response==True:
+                receipt=receipttextarea.get(1.0,END)
+                if not os.path.exists('bills'):
+                    os.mkdir('bills')
+                with open(f'bills/ {billnumber}.txt','x') as textfile:
+                    textfile.write(f'{receipt}') 
+                messagebox.showinfo('Success',f'{billnumber} is saved successfully!')
+            with open('current_guest.csv') as cfile:
+                roomdict=list(csv.DictReader(cfile))
+            for item in selected_items:
+                current_item=tree.item(item)
+                current_values=current_item.get('values')
+                RN.append(str(current_values[3]))
+                notin=True
+                for room in roomdict:
+                    if room['R_No'] in RN:
+                        notin=False
+                        break
+                    else:
+                        notin=True
+                        continue
+                if notin is False:
+                    #roomdict=all data
+                    #RN=lis of dlt room number
+                    indli=[]
+                    roomdic=pd.DataFrame(roomdict)
+                    for d in roomdict:
+                        for no in RN:
+                            if d['R_No']==no:
+                                ind=roomdict.index(d)
+                                indli.append(ind)
+                            else:
+                                continue
+                    roomdic=roomdic.drop(indli)
+                    roomdic=roomdic.reset_index(drop=True)
+                    roomdic.to_csv('current_guest.csv',index=False)
+                    
+                    update=pd.read_csv("Room Empty.csv")
+                    addupdate=pd.read_csv("Additional Record.csv")
+                    for rn in RN:
+                        rowindex=update[update['R_No']==int(rn)].index.tolist()
+                        update.loc[rowindex,'Empty']=0
+                        update.to_csv('Room Empty.csv',index=False)
+                        
+                        rowindex=addupdate[addupdate['R_No']==int(rn)].index.tolist()
+                        addupdate.loc[rowindex,'Breakfast']=0
+                        addupdate.loc[rowindex,'Lunch']=0
+                        addupdate.loc[rowindex,'Dinner']=0
+                        addupdate.loc[rowindex,'Pillow']=0
+                        addupdate.loc[rowindex,'Mattressess']=0
+                        addupdate.loc[rowindex,'Tissue']=0
+                        addupdate.loc[rowindex,'Mineral Water']=0
+                        addupdate.loc[rowindex,'Soft Drink']=0
+                        addupdate.loc[rowindex,'Chocolate']=0
+                        addupdate.loc[rowindex,'Snack']=0
+                        addupdate.loc[rowindex,'Coffee']=0
+                        addupdate.to_csv('Additional Record.csv',index=False)
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        except KeyError:
+            tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+          
+                    
+    def printreceipt():
+        try:
+            if receipttextarea.get(1.0,END)=='\n':
+                messagebox.showerror('Error','Bill is empty')
+            else:
+                file=tempfile.mktemp('.txt')
+                open(file,'w').write(receipttextarea.get(1.0,END))
+                os.startfile(file,'print')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        except KeyError:
+            tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+          
+    def clear():
+        for item in tree.get_children():
+            tree.delete(item)
+        roombillEntry.delete(0,END)
+        AdditionEntry.delete(0,END)
+        depositEntry.delete(0,END)
+        totalEntry.delete(0,END)
+        receipttextarea.delete('1.0',END)
+
+    def menu():
+        wcheckout.destroy()
+
+    wcheckout=tk.Toplevel()
+    wcheckout.title('Check Out')
+    wcheckout.geometry('1270x685+40+2')
+    wcheckout.resizable(0,0)
+    wcheckout.iconbitmap('receipt.ico')
+    checkoutLabel=Label(wcheckout,
+                        text='Check Out',
+                        font=('times new roman',20,'bold'),
+                        bg='pink'
+                        )
+    checkoutLabel.pack(fill=X)
+
+    #Way to search room
+    search_roomFrame=LabelFrame(wcheckout,
+                           text='Search room',
+                           font=('times new roman',15,'bold'),
+                           bd=7,
+                           relief=GROOVE
+                           )
+    search_roomFrame.pack(fill=X)
+    try:
+        selected_way=StringVar()
+        way_to_searchroom=ttk.Combobox(search_roomFrame,textvariable=selected_way)
+        way_to_searchroom['values']=['IC/Passport','Room Number']
+        way_to_searchroom.grid(row=0,column=0,padx=20,pady=5)
+    except KeyError:
+        tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+      
+    detailEntry=Entry(search_roomFrame)
+    detailEntry.grid(row=0,column=1,padx=10,pady=2)
+
+    SearchRoombutton=tk.Button(search_roomFrame,text='Search',font=('times new roman',15),bd=5,command=search)
+    SearchRoombutton.grid(row=0,column=4,padx=10,pady=5)
+
+    #Treeview
+    checkoutFrame=Frame(wcheckout)
+    checkoutFrame.pack(pady=10,fill=X)
+    s=ttk.Style()
+    s.theme_use('alt')
+    s.configure('Treeview', rowheight=50)
+
+    tree=ttk.Treeview(checkoutFrame, column=('c1','c2','c3','c4','c5','c6'), show='headings', height=7)
+    tree.column('# 1', width=125,anchor=CENTER)
+    tree.heading('# 1', text='Name')
+    tree.column('# 2',width=125, anchor=CENTER)
+    tree.heading('# 2', text='IC/Passport')
+    tree.column('# 3', width=125,anchor=CENTER)
+    tree.heading('# 3', text='Contact Number')
+    tree.column('# 4',width=125, anchor=CENTER)
+    tree.heading('# 4', text='Room Number')
+    tree.column('# 5', width=125,anchor=CENTER)
+    tree.heading('# 5', text='Check in date')
+    tree.column('# 6',width=125, anchor=CENTER)
+    tree.heading('# 6', text='Check out date')
+    tree.pack(side=LEFT,pady=5,padx=5)
+    treescrollbar=ttk.Scrollbar(checkoutFrame,orient=VERTICAL)
+    treescrollbar.pack(side=LEFT,fill=Y)
+    treescrollbar.config(command=tree.yview)
+    tree.configure(yscrollcommand=treescrollbar.set)
+
+    #Receipt
+    receiptframe=Frame(checkoutFrame,
+                    bd=8,
+                    relief=GROOVE)
+    receiptframe.pack(side=RIGHT)
+
+    receiptLabel=Label(receiptframe,
+                    text='Receipt',
+                    font=('times new roman',15,'bold'),
+                    bd=7
+                    )
+    receiptLabel.pack()
+
+    receiptscrollbar=Scrollbar(receiptframe,orient=VERTICAL)
+    receiptscrollbar.pack(side=RIGHT,fill=Y)
+
+    receipttextarea=Text(receiptframe,height=20,width=55,yscrollcommand=receiptscrollbar.set)
+    receipttextarea.pack()
+    receiptscrollbar.config(command=receipttextarea.yview)
+
+    #Bill
+    billframe=LabelFrame(wcheckout,
+                         text='Bill',
+                         font=('times new roman',15,'bold'),
+                         bd=7,
+                         relief=GROOVE
+                         )
+    billframe.pack()
+
+    roombillLabel=Label(billframe,
+                        text='Room Bill',
+                        font=('times new roman',15,'bold'),
+                        bd=7,
+                        )
+    roombillLabel.grid(row=0,column=0,padx=10,pady=9,sticky='W')
+
+    roombillEntry=Entry(billframe,
+                        font=('arial',12)
+                        )
+    roombillEntry.grid(row=0,column=1,padx=10,pady=9)
+
+    AdditionLabel=Label(billframe,
+                        text='Addition',
+                        font=('times new roman',15,'bold'),
+                        bd=7,
+                        )
+    AdditionLabel.grid(row=1,column=0,padx=10,pady=9,sticky='W')
+
+    AdditionEntry=Entry(billframe,
+                        font=('arial',12)
+                        )
+    AdditionEntry.grid(row=1,column=1,padx=10,pady=9)
+
+    depositLabel=Label(billframe,
+                        text='Deposit',
+                        font=('times new roman',15,'bold'),
+                        bd=7,
+                        )
+    depositLabel.grid(row=0,column=2,padx=10,pady=9,sticky='W')
+
+    depositEntry=Entry(billframe,
+                        font=('arial',12)
+                        )
+    depositEntry.grid(row=0,column=3,padx=10,pady=9)
+
+    totalLabel=Label(billframe,
+                        text='Total',
+                        font=('times new roman',15,'bold'),
+                        bd=7,
+                        )
+    totalLabel.grid(row=1,column=2,padx=10,pady=9,sticky='W')
+
+    totalEntry=Entry(billframe,
+                        font=('arial',12)
+                        )
+    totalEntry.grid(row=1,column=3,padx=10,pady=9)
+
+    buttonframe=Frame(billframe,bd=5,relief=GROOVE)
+    buttonframe.grid(row=0,column=4,rowspan=3)
+
+    billbutton=tk.Button(buttonframe,
+                      text='Bill',
+                      font=('arial',16,'bold'),
+                      bd=5,
+                      width=8,
+                      pady=5,
+                      command=bill
+                      )
+    billbutton.grid(row=0,column=0,pady=20,padx=2)
+
+    paybutton=tk.Button(buttonframe,
+                      text='Pay',
+                      font=('arial',16,'bold'),
+                      bd=5,
+                      width=8,
+                      pady=5,
+                      command=pay
+                      )
+    paybutton.grid(row=0,column=1,pady=20,padx=2)
+
+    printbutton=tk.Button(buttonframe,
+                      text='Print',
+                      font=('arial',16,'bold'),
+                      bd=5,
+                      width=8,
+                      pady=5,
+                      command=printreceipt
+                      )
+    printbutton.grid(row=0,column=2,pady=20,padx=2)
+
+    clearbutton=tk.Button(buttonframe,
+                      text='Clear',
+                      font=('arial',16,'bold'),
+                      bd=5,
+                      width=8,
+                      pady=5,
+                      command=clear
+                      )
+    clearbutton.grid(row=0,column=3,pady=20,padx=2)
+
+    menubutton=tk.Button(buttonframe,
+                      text='Menu',
+                      font=('arial',16,'bold'),
+                      bd=5,
+                      width=8,
+                      pady=5,
+                      command=menu
+                      )
+    menubutton.grid(row=0,column=4,pady=20,padx=2)
+
+    wcheckout.mainloop()
+    
+    
+def Exit():
+    root.destroy()
+
+buttoncheckin =  tk.Button(root, text = "Check In", command = checkIN,width=15)
+buttoncheckout =  tk.Button(root, text = "Check Out", command = checkout,width=15)
+buttonadd=tk.Button(root,text='Additional',command=aDD,width=15)
+buttonexit=tk.Button(root,text='Exit', command= Exit,width=15)
+buttoncheckin.pack(side=TOP,ipadx=30)
+buttonadd.pack(side=TOP,ipadx=30)
+buttoncheckout.pack(side=TOP,ipadx=30)
+
+class static:
+    
+    def __init__(self,master):
+        Frame= tk.Frame(master)
+        Frame.pack()
+        
+        self.myButton=tk.Button(master,text='Manager',command=self.Enter, width=15)
+        self.myButton.pack(side=TOP,ipadx=30)
+        
+    def Enter(self):
+        self.Managerside=tk.Tk()
+        self.Managerside.iconbitmap('hotel.ico')
+        self.Managerside.title('Manager Side')
+        self.Managerside.geometry("500x300")
+        
+        self.EnterID=tk.StringVar()
+        self.EnterPW=tk.StringVar()
+
+        self.LabelID = tk.Label(self.Managerside, text = 'ID',font=('Arial',15),width=10)
+        self.EnterID = tk.Entry(self.Managerside,width=60)
+        self.LabelPW = tk.Label(self.Managerside, text = 'Password',font=('Arial',15),width=10)
+        self.EnterPW = tk.Entry(self.Managerside,width=60,show='*')
+        self.EnterButton=tk.Button(self.Managerside, text='Enter',command=self.CheckManagerACC,font=('Arial',10),width=20)
+        
+        self.check_button=tk.Checkbutton(self.Managerside,text='Show Password',command=self.show_password)
+        self.check_button.grid(row=2,column=2,columnspan=3,sticky='E')
+        
+        self.EnterButton.grid(row=2,column=1,columnspan=3)
+        self.LabelID.grid(row=0,column=0,columnspan=2)
+        self.EnterID.grid(row=0,column=2)
+        self.LabelPW.grid(row=1,column=0,columnspan=2)
+        self.EnterPW.grid(row=1,column=2)
+        
+    def show_password(self):
+        if self.EnterPW.cget('show')=='*':
+            self.EnterPW.config(show='')
+        else:
+            self.EnterPW.config(show='*')
+
+    def CheckManagerACC(self):
+        try:
+            open ('manager.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            noid=True
+            ID=self.EnterID.get()
+            PW=self.EnterPW.get()
+            data=pd.read_csv('manager.csv')
+            try:
+                for ddata in data['ID'].tolist():
+                    if ddata==ID:
+                        index=data['ID'].tolist().index(ddata)
+                        noid=False
+                        break
+                    else:
+                        noid=True
+                if noid is True:
+                    messagebox.showerror('Error 404', 'Error: No such ID!')
+                        
+                else:
+                    if str(data.iloc[index,1])==PW:
+                        self.allstat()
+                    else:
+                        messagebox.showerror('Error 404', 'Error: Wrong Password!')
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+            
+    def allstat(self):
+        plt.rcParams["axes.prop_cycle"]=plt.cycler(color=["#4C2A85","#BE96FF","#957DAD","#5E366E","#A98CCC"])
+
+        statwin=tk.Toplevel()
+        statwin.geometry("800x500")
+        statwin.iconbitmap('hotel.ico')
+        statwin.title('Data Report')
+
+        s = ttk.Style()
+        s.theme_use('default')
+        s.configure('TNotebook.Tab', background="pink")
+
+
+        title=tk.Label(statwin,text='Data Analysis',bg='pink',font=('Arial',15))
+        title.pack(side=tk.TOP,fill=tk.BOTH)
+
+        tabControl=ttk.Notebook(statwin)
+        tab1=tk.Frame(tabControl, width=5000, height=5000,bg='White')
+        tab2=tk.Frame(tabControl, width=5000, height=5000,bg='White')
+        tab3=tk.Frame(tabControl, width=5000, height=5000,bg='White')
+        tab4=tk.Frame(tabControl, width=5000, height=5000,bg='White')
+        tab5=tk.Frame(tabControl, width=5000, height=5000)
+
+        tabControl.add(tab1, text ='Room Type')
+        tabControl.add(tab2, text ='Additional')
+        tabControl.add(tab3, text ='Meals')
+        tabControl.add(tab4, text ='Week Days')
+        tabControl.add(tab5, text ='Add Account')
+        tabControl.pack(expand = 1, fill ="both")
+        
+        # tab add acc
+        def showpw():
+            if entryrePW.cget('show')=='*' and entryPW.cget('show')=='*':
+                entryrePW.config(show='')
+                entryPW.config(show='')
+            else:
+                entryrePW.config(show='*')
+                entryPW.config(show='*')
+        def confirm():
+            try:
+                open('manager.csv')
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            else:
+                allid=pd.read_csv('manager.csv')
+                if entryID.get()=='':
+                    messagebox.showerror('Error 404', 'Error: Please Enter a ID!')
+                elif entryID.get() in allid['ID'].tolist():
+                    messagebox.showerror('Error 404', 'Error: ID repeated!')
+                elif entryPW.get()=='':
+                    messagebox.showerror('Error 404', 'Error: Please Enter a Password!')
+                elif entryPW.get()==entryrePW.get(): 
+                    messagebox.showinfo("showinfo", "Successfully Registered !")
+                    dat={'ID':entryID.get(),'Password':entryPW.get()}
+                    dat=pd.DataFrame(dat, index=[0])
+                    dat.to_csv('manager.csv',mode='a', index=False, header=False)
+                else:
+                    messagebox.showerror('Error 404', 'Error: Password Are Different!')
+        labelID=tk.Label(tab5,text='Enter New ID',font=('Arial',13))
+        labelID.grid(row=0,column=0,sticky='W')
+        labelPW=tk.Label(tab5,text='Enter Password',font=('Arial',13))
+        labelPW.grid(row=1,column=0,sticky='W')
+        labelrePW=tk.Label(tab5,text='Enter Again Password',font=('Arial',13))
+        confirmb=tk.Button(tab5,text='Confirm',font=('Arial',13),command=confirm)
+        confirmb.grid(row=3,column=1)
+
+        check=tk.Checkbutton(tab5,text='Show Password',command=showpw,font=('Arial',11))
+        check.grid(row=2,column=2,sticky='E')
+        entryrePW=tk.Entry(tab5,width=50,show='*')
+        entryrePW.grid(row=2,column=1)
+        labelrePW.grid(row=2,column=0,sticky='W')
+        entryID=tk.Entry(tab5,width=50)
+        entryPW=tk.Entry(tab5,width=50,show='*')
+        entryID.grid(row=0,column=1)
+        entryPW.grid(row=1,column=1)
+
+        # plot room type
+        try:
+            open('check_out_guest.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            roomtype=pd.read_csv('check_out_guest.csv')
+            try:
+                roomtype=roomtype['Type'].tolist()
+                fig = plt.figure(figsize=(5, 5))
+                labels = ['Single Deluxe', 'Double Deluxe', 'Super S.Deluxe', 'Family Suits']
+                le = np.arange(len(labels))
+                roomtypesum = [roomtype.count('SD'),roomtype.count('DD'),roomtype.count('SSD'),roomtype.count('FS')]
+                plt.bar(le, roomtypesum, align='center', alpha=1.0)
+                plt.xticks(le, labels)
+                plt.ylabel('Sales')
+                plt.xlabel('Room Type')
+                plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                plt.title('Sales According to Room Type')
+                plt.xticks(rotation=15, horizontalalignment="center")
+                for index, datapoints in enumerate(roomtypesum):
+                    plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                plt.show()
+                canvasbar = FigureCanvasTkAgg(fig, master=tab1)
+                canvasbar.draw()
+                canvasbar.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+
+        # plot additional
+        def changetoa():
+            for tk.widgets in tab2.winfo_children():
+               tk.widgets.destroy()
+            allbutton=tk.Button(tab2,text='All Data',font=('Arial',13),command=changetoa)
+            topbutton=tk.Button(tab2,text='Top 3',font=('Arial',13),command=changetot)
+            allbutton.place(x=50,y=10)
+            topbutton.place(x=680,y=10)
+            try:
+                open('Additional Inventory.csv')
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            else:
+                item=pd.read_csv('Additional Inventory.csv')
+                try:
+                    labe = item['Item'].tolist()
+                    addsum = item['Q'].tolist()
+                    figu = plt.figure(figsize=(len(labe), 5))
+                    labelpos = np.arange(len(labe))
+                    plt.bar(labelpos, addsum, align='center', alpha=0.5)
+                    plt.xticks(labelpos, labe)
+                    plt.ylabel('Quantity')
+                    plt.xlabel('Items')
+                    plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                    plt.title('Sales According to Additional')
+                    plt.xticks(rotation=15, horizontalalignment="center")
+                    for index, datapoints in enumerate(addsum):
+                        plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                    plt.show()
+                    canvasba = FigureCanvasTkAgg(figu, master=tab2)
+                    canvasba.draw()
+                    
+                    canvasba.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+                except KeyError:
+                    tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+
+
+        def changetot():
+            for tk.widgets in tab2.winfo_children():
+               tk.widgets.destroy()
+            allbutton=tk.Button(tab2,text='All Data',font=('Arial',13),command=changetoa)
+            topbutton=tk.Button(tab2,text='Top 3',font=('Arial',13),command=changetot)
+            allbutton.place(x=50,y=10)
+            topbutton.place(x=680,y=10)
+            try:
+                open('Additional Inventory.csv')
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            else:
+                item=pd.read_csv('Additional Inventory.csv')
+                try:
+                    a=item.nlargest(3,['Q'])
+                    labe = a['Item'].tolist()
+                    addsum = a['Q'].tolist()
+                    figu = plt.figure(figsize=(len(labe)+2, 5))
+                    labelpos = np.arange(len(labe))
+                    plt.bar(labelpos, addsum, align='center', alpha=0.5)
+                    plt.xticks(labelpos, labe)
+                    plt.ylabel('Quantity')
+                    plt.xlabel('Items')
+                    plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                    plt.title('Sales According to Additional')
+                    plt.xticks(rotation=10, horizontalalignment="center")
+                    for index, datapoints in enumerate(addsum):
+                        plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                    plt.show()
+                    canvasba = FigureCanvasTkAgg(figu, master=tab2)
+                    canvasba.draw()
+        
+                    canvasba.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+                except KeyError:
+                    tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+
+        allbutton=tk.Button(tab2,text='All Data',font=('Arial',13),command=changetoa)
+        topbutton=tk.Button(tab2,text='Top 3',font=('Arial',13),command=changetot)
+        allbutton.place(x=50,y=10)
+        topbutton.place(x=680,y=10)
+        topbutton.place(x=680,y=10)
+        try:
+            open('Additional Inventory.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            item=pd.read_csv('Additional Inventory.csv')
+            try:
+                a=item.nlargest(3,['Q'])
+                labe = a['Item'].tolist()
+                addsum = a['Q'].tolist()
+                figu = plt.figure(figsize=(len(labe)+2, 5))
+                labelpos = np.arange(len(labe))
+                plt.bar(labelpos, addsum, align='center', alpha=0.5)
+                plt.xticks(labelpos, labe)
+                plt.ylabel('Quantity')
+                plt.xlabel('Items')
+                plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                plt.title('Sales According to Additional')
+                plt.xticks(rotation=10, horizontalalignment="center")
+                for index, datapoints in enumerate(addsum):
+                    plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                plt.show()
+                canvasba = FigureCanvasTkAgg(figu, master=tab2)
+                canvasba.draw()
+        
+                canvasba.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+                
+        # plot meals
+        try:
+            open('Additional Inventory.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            item=pd.read_csv('Additional Inventory.csv')
+            try:
+                labels =['Breakfast','Lunch','Dinner']
+                figur = plt.figure(figsize=(len(labels)+1, 5))
+                labelpo = np.arange(len(labels))
+                mealsum =[item[item['Item']=='Breakfast']['Q'].tolist()[0],item[item['Item']=='Lunch']['Q'].tolist()[0],item[item['Item']=='Dinner']['Q'].tolist()[0]]
+                plt.bar(labelpo, mealsum, align='center', alpha=0.8)
+                plt.xticks(labelpo, labels)
+                plt.ylabel('Sales')
+                plt.xlabel('Meals')
+                plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                plt.title('Sales According to Meals')
+                plt.xticks( horizontalalignment="center")
+                for index, datapoints in enumerate(mealsum):
+                    plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                plt.show()
+                canvasb = FigureCanvasTkAgg(figur, master=tab3)
+                canvasb.draw()
+                canvasb.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+        
+        # plot room type
+        try:
+            open('Additional Inventory.csv')
+        except FileNotFoundError:
+            tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+        else:
+            file=pd.read_csv('check_out_guest.csv')
+            try:
+                checkin=file['CI_date'].tolist()
+                checkout=file['CO_date'].tolist()
+                checkin=[arrow.get(d,"YYYY-MM-DD") for d in checkin]
+                checkout=[arrow.get(d,"YYYY-MM-DD") for d in checkout]
+                n=0
+                movelis=[]
+                for d in checkout:
+                    movelis.append((d-checkin[n]).days)
+                    n+=1
+                n=0
+                day=[]
+                for m in movelis:
+                    k=0
+                    while k<=m:
+                        day.append(checkin[n].shift(days=k).weekday())
+                        k+=1
+                        if k>m:
+                            break
+                    n+=1
+                labels = ['Monday', 'Tuesday', 'Wednesday', 'Thursday','Friday','Saturday','Sunday']
+                figure = plt.figure(figsize=(7, 5))
+                le = np.arange(len(labels))
+                roomtypesum = [day.count(0),day.count(1),day.count(2),day.count(3),day.count(4),day.count(5),day.count(6)]
+                plt.bar(le, roomtypesum, align='center', alpha=0.2)
+                plt.xticks(le, labels)
+                plt.ylabel('Sales')
+                plt.xlabel('Days')
+                plt.tight_layout(pad=2.2, w_pad=0.5, h_pad=0.1)
+                plt.title('Sales According to Days')
+                plt.xticks(rotation=15, horizontalalignment="center")
+                for index, datapoints in enumerate(roomtypesum):
+                    plt.text(x=index, y=datapoints, s=f"{datapoints}", fontdict=dict(fontsize=10), ha='center', va='bottom')
+                plt.show()
+                canvas = FigureCanvasTkAgg(figure, master=tab4)
+                canvas.draw()
+                canvas.get_tk_widget().place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+        
+                statwin.mainloop()
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+        
+class FindRoomDetails:
+    def __init__(self,master):
+        Frame= tk.Frame(master)
+        Frame.pack()
+        
+        self.myButton=tk.Button(master,text="Find Room's Deatils",command=self.findroomdetail,width=21)
+        self.myButton.pack(side=TOP,ipadx=10)
+        
+    def findroomdetail(self):
+        def findroom():
+            try:
+                Roomnumber=RNEntry.get()
+                with open('current_guest.csv') as csvfile:
+                    detaildict=list(csv.DictReader(csvfile))
+                    notin=True
+                    if Roomnumber.isnumeric() is True:
+                        for room in detaildict:
+                            if room['R_No']==Roomnumber:
+                                notin=False
+                                detailtree.insert('','end',values=(room['Name'],room['IC'],room['ContactNum'],room['R_No'],room['CI_date'],room['CO_date']))        
+                                break
+                            else:
+                                notin=True
+                                continue
+                        if notin is True:
+                            messagebox.showerror(title='Room not found', message=f"{Roomnumber} is not found")
+                    else:
+                        messagebox.showinfo(title='Error',message='Please key in a correct room number!')
+            except FileNotFoundError:
+                tk.messagebox.showinfo(title='File is not Found',message='Please check your file name and directory.')
+            except KeyError:
+                tk.messagebox.showinfo(title='Key is not Found',message='Please check your column name in the file.')
+              
+        def menu():
+            wcheckd.destroy()
+
+        wcheckd=tk.Toplevel()
+        wcheckd.title('Room Details')
+        wcheckd.geometry('780x500+40+2')
+        wcheckd.resizable(0,0)
+        wcheckd.iconbitmap('hotel.ico')
+        welcomeLabel=Label(wcheckd,
+                            text='Hotel 7414',
+                            font=('times new roman',20,'bold'),
+                            bg='pink'
+                            )
+        welcomeLabel.pack(fill=X)
+
+        roomdFrame=LabelFrame(wcheckd,
+                               text='Search room',
+                               font=('times new roman',15,'bold'),
+                               bd=7,
+                               relief=GROOVE
+                               )
+        roomdFrame.pack(fill=X)
+
+        RNEntry=Entry(roomdFrame)
+        RNEntry.grid(row=0,column=0,padx=10,pady=2)
+
+        SearchRNbutton=tk.Button(roomdFrame,
+                                text='Search',
+                                font=('times new roman',15),
+                                bd=5,
+                                command=findroom
+                                )
+        SearchRNbutton.grid(row=0,column=1,padx=10,pady=5)
+
+        menubutton=tk.Button(roomdFrame,
+                                text='Menu',
+                                font=('times new roman',15),
+                                bd=5,
+                                command=menu
+                                )
+        menubutton.grid(row=0,column=2,padx=10,pady=5)
+
+        searchFrame=Frame(wcheckd)
+        searchFrame.pack(pady=10,fill=X)
+
+        m=ttk.Style()
+        m.theme_use('alt')
+        m.configure('Treeview', rowheight=50)
+
+        detailtree=ttk.Treeview(searchFrame, column=('c1','c2','c3','c4','c5','c6'), show='headings', height=7)
+        detailtree.column('# 1', width=125,anchor=CENTER)
+        detailtree.heading('# 1', text='Name')
+        detailtree.column('# 2',width=125, anchor=CENTER)
+        detailtree.heading('# 2', text='IC/Passport')
+        detailtree.column('# 3', width=125,anchor=CENTER)
+        detailtree.heading('# 3', text='Contact Number')
+        detailtree.column('# 4',width=125, anchor=CENTER)
+        detailtree.heading('# 4', text='Room Number')
+        detailtree.column('# 5', width=125,anchor=CENTER)
+        detailtree.heading('# 5', text='Check in date')
+        detailtree.column('# 6',width=125, anchor=CENTER)
+        detailtree.heading('# 6', text='Check out date')
+        detailtree.pack(side=LEFT,pady=5,padx=5)
+        dtreescrollbar=ttk.Scrollbar(searchFrame,orient=VERTICAL)
+        dtreescrollbar.pack(side=LEFT,fill=Y)
+        dtreescrollbar.config(command=detailtree.yview)
+        detailtree.configure(yscrollcommand=dtreescrollbar.set)
+                
+                
+        wcheckd.mainloop()
+        
+static(root)
+FindRoomDetails(root)
+buttonexit.pack(side = TOP,ipadx = 30)
+root.mainloop()
